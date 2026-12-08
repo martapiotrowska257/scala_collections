@@ -27,9 +27,9 @@ def isPalindromeTailRec[A](list: List[A]): Boolean = {
 // 3. Dopasowanie wzorca
 def isPalindromeMatch[A](list: List[A]): Boolean = {
   list match {
-    case Nil | _ :: Nil              => true
-    case h :: (mid :+ l) if (h == l) => isPalindromeMatch(mid)
-    case _                           => false
+    case Nil | _ :: Nil         => true
+    case h :: t if (h == t.last) => isPalindromeMatch(t.init)
+    case _                      => false
   }
 }
 

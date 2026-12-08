@@ -11,11 +11,16 @@ import scala.annotation.tailrec
 
 // 1. Rekurencja (obracamy listę o jedno miejsce, n razy)
 def rotateRec[A](n: Int, list: List[A]): List[A] = {
+  // dokleja x na koniec listy l
+  def append(l: List[A], x: A): List[A] = {
+    if (l.isEmpty) x :: Nil
+    else l.head :: append(l.tail, x)
+  }
   if (list.isEmpty) list
   else {
     val shift = ((n % list.length) + list.length) % list.length
     if (shift == 0) list
-    else rotateRec(shift - 1, list.tail :+ list.head)
+    else rotateRec(shift - 1, append(list.tail, list.head))
   }
 }
 
@@ -49,11 +54,18 @@ def rotateTailRec[A](n: Int, list: List[A]): List[A] = {
 
 // 3. Dopasowanie wzorca (korzysta ze splitMatch z P17)
 def rotateMatch[A](n: Int, list: List[A]): List[A] = {
+  // dokleja listę b na koniec listy a
+  def concat(a: List[A], b: List[A]): List[A] = {
+    a match {
+      case Nil    => b
+      case h :: t => h :: concat(t, b)
+    }
+  }
   list match {
     case Nil => Nil
     case _ =>
       splitMatch(((n % list.length) + list.length) % list.length, list) match {
-        case (front, back) => back ++ front
+        case (front, back) => concat(back, front)
       }
   }
 }
@@ -61,7 +73,7 @@ def rotateMatch[A](n: Int, list: List[A]): List[A] = {
 // 4. Kolekcje
 def rotateColl[A](n: Int, list: List[A]): List[A] = {
   val shift = if (list.isEmpty) 0 else ((n % list.length) + list.length) % list.length
-  list.drop(shift) ++ list.take(shift)
+  list.drop(shift).foldRight(list.take(shift))(_ :: _)
 }
 
 @main def p19(): Unit = {

@@ -22,13 +22,18 @@ def huffmanRec(freqs: List[(String, Int)]): List[(String, String)] = {
     if (nodes.isEmpty) Nil
     else insert(nodes.head, sort(nodes.tail))
   }
+  // dopisuje prefiks do kodów z listy codes, wynik dokleja na początek listy rest
+  def prefixAll(prefix: String, codes: List[(String, String)], rest: List[(String, String)]): List[(String, String)] = {
+    if (codes.isEmpty) rest
+    else (codes.head._1, prefix + codes.head._2) :: prefixAll(prefix, codes.tail, rest)
+  }
   def build(queue: List[(Int, List[(String, String)])]): List[(String, String)] = {
     if (queue.isEmpty) Nil
     else if (queue.tail.isEmpty) queue.head._2
     else {
       val (w1, c1) = queue.head
       val (w2, c2) = queue.tail.head
-      val merged   = c1.map((s, c) => (s, "0" + c)) ++ c2.map((s, c) => (s, "1" + c))
+      val merged   = prefixAll("0", c1, prefixAll("1", c2, Nil))
       build(insert((w1 + w2, merged), queue.tail.tail))
     }
   }
@@ -117,12 +122,19 @@ def huffmanMatch(freqs: List[(String, Int)]): List[(String, String)] = {
       case (s, f) :: t => leaves(t, insert((f, List((s, ""))), queue))
     }
   }
+  // dopisuje prefiks do kodów z listy codes, wynik dokleja na początek listy rest
+  def prefixAll(prefix: String, codes: List[(String, String)], rest: List[(String, String)]): List[(String, String)] = {
+    codes match {
+      case Nil         => rest
+      case (s, c) :: t => (s, prefix + c) :: prefixAll(prefix, t, rest)
+    }
+  }
   def build(queue: List[Node]): List[(String, String)] = {
     queue match {
       case Nil               => Nil
       case (_, codes) :: Nil => codes
       case (w1, c1) :: (w2, c2) :: rest =>
-        build(insert((w1 + w2, c1.map((s, c) => (s, "0" + c)) ++ c2.map((s, c) => (s, "1" + c))), rest))
+        build(insert((w1 + w2, prefixAll("0", c1, prefixAll("1", c2, Nil))), rest))
     }
   }
   val codes = build(leaves(freqs, Nil))
@@ -143,8 +155,10 @@ def huffmanColl(freqs: List[(String, Int)]): List[(String, String)] = {
     .iterate(start)(queue =>
       queue match {
         case (w1, c1) :: (w2, c2) :: rest =>
-          val merged = c1.map((s, c) => (s, "0" + c)) ++ c2.map((s, c) => (s, "1" + c))
-          (rest :+ (w1 + w2, merged)).sortBy(_._1)
+          val merged = c1.map((s, c) => (s, "0" + c)).foldRight(c2.map((s, c) => (s, "1" + c)))(_ :: _)
+          // nowy węzeł wstawiamy za wszystkimi węzłami o wadze <= jego wadze
+          val (lighter, heavier) = rest.span(_._1 <= w1 + w2)
+          lighter.foldRight((w1 + w2, merged) :: heavier)(_ :: _)
         case _ => queue
       }
     )

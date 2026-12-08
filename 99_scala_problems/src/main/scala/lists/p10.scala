@@ -23,9 +23,9 @@ def encodeTailRec[A](list: List[A]): List[(Int, A)] = {
   @tailrec
   def helper(packs: List[List[A]], acc: List[(Int, A)]): List[(Int, A)] = {
     packs match {
-      case Nil                  => acc.reverse
-      case (g @ (h :: _)) :: t  => helper(t, (g.length, h) :: acc)
-      case Nil :: t             => helper(t, acc)
+      case Nil              => acc.reverse
+      case (h :: hs) :: t   => helper(t, (hs.length + 1, h) :: acc)
+      case Nil :: t         => helper(t, acc)
     }
   }
   helper(packTailRec(list), Nil)
@@ -35,9 +35,9 @@ def encodeTailRec[A](list: List[A]): List[(Int, A)] = {
 def encodeMatch[A](list: List[A]): List[(Int, A)] = {
   def helper(packs: List[List[A]]): List[(Int, A)] = {
     packs match {
-      case (g @ (h :: _)) :: t => (g.length, h) :: helper(t)
-      case Nil :: t            => helper(t)
-      case Nil                 => Nil
+      case (h :: hs) :: t => (hs.length + 1, h) :: helper(t)
+      case Nil :: t       => helper(t)
+      case Nil            => Nil
     }
   }
   helper(packMatch(list))

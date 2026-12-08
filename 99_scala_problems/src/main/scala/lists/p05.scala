@@ -7,8 +7,13 @@ import scala.annotation.tailrec
 
 // 1. Rekurencja
 def reverseRec[A](list: List[A]): List[A] = {
+  // dokleja x na koniec listy l
+  def append(l: List[A], x: A): List[A] = {
+    if (l.isEmpty) x :: Nil
+    else l.head :: append(l.tail, x)
+  }
   if (list.isEmpty) Nil
-  else reverseRec(list.tail) :+ list.head
+  else append(reverseRec(list.tail), list.head)
 }
 
 // 2. Rekurencja ogonowa
@@ -25,8 +30,15 @@ def reverseTailRec[A](list: List[A]): List[A] = {
 
 // 3. Dopasowanie wzorca
 def reverseMatch[A](list: List[A]): List[A] = {
+  // dokleja x na koniec listy l
+  def append(l: List[A], x: A): List[A] = {
+    l match {
+      case Nil    => x :: Nil
+      case h :: t => h :: append(t, x)
+    }
+  }
   list match {
-    case h :: t => reverseMatch(t) :+ h
+    case h :: t => append(reverseMatch(t), h)
     case Nil    => Nil
   }
 }

@@ -144,8 +144,8 @@ def solveSudokuMatch(board: List[Int]): Option[List[Int]] = {
       case Nil => None
       case v :: rest =>
         solveSudokuMatch(board.updated(idx, v)) match {
-          case found @ Some(_) => found
-          case None            => tryValues(idx, rest)
+          case Some(solution) => Some(solution)
+          case None           => tryValues(idx, rest)
         }
     }
   }
@@ -170,7 +170,7 @@ def solveSudokuColl(board: List[Int]): Option[List[Int]] = {
       stack match {
         case b :: rest =>
           val idx = b.indexOf(0)
-          candidatesColl(b, idx).map(v => b.updated(idx, v)) ++ rest
+          candidatesColl(b, idx).map(v => b.updated(idx, v)).foldRight(rest)(_ :: _)
         case Nil => Nil
       }
     )

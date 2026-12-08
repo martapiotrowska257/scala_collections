@@ -44,36 +44,45 @@ def nonogramLineOk(cells: List[Boolean], clue: List[Int], curr: Int, complete: B
 
 // 1. Rekurencja
 def rowOptionsRec(clue: List[Int], width: Int): List[List[Boolean]] = {
+  // k kopii v doklejonych na początek listy rest
+  def fill(k: Int, v: Boolean, rest: List[Boolean]): List[Boolean] = {
+    if (k <= 0) rest
+    else v :: fill(k - 1, v, rest)
+  }
   if (clue.isEmpty) List(List.fill(width)(false))
   else {
     val minLen = clue.sum + clue.length - 1
     if (minLen > width) Nil
     else
       (0 to width - minLen).toList.flatMap(offset => {
-        val prefix = List.fill(offset)(false) ++ List.fill(clue.head)(true) ++
-          (if (clue.tail.isEmpty) Nil else List(false))
-        rowOptionsRec(clue.tail, width - prefix.length).map(prefix ++ _)
+        // offset pustych pól, clue.head zamalowanych i (jeśli są dalsze ciągi) jedno puste pole
+        val gap = if (clue.tail.isEmpty) 0 else 1
+        rowOptionsRec(clue.tail, width - offset - clue.head - gap).map(rest =>
+          fill(offset, false, fill(clue.head, true, fill(gap, false, rest)))
+        )
       })
   }
 }
 
 def solveNonogramRec(rowClues: List[List[Int]], colClues: List[List[Int]]): Option[List[List[Boolean]]] = {
   val width = colClues.length
-  def columnsOk(rows: List[List[Boolean]], complete: Boolean): Boolean = {
+  // wiersze trzymamy w odwróconej kolejności (nowy wiersz dokładamy na początek przez ::)
+  def columnsOk(revRows: List[List[Boolean]], complete: Boolean): Boolean = {
+    val rows = revRows.reverse
     def check(j: Int, clues: List[List[Int]]): Boolean = {
       if (clues.isEmpty) true
       else nonogramLineOk(rows.map(_(j)), clues.head, 0, complete) && check(j + 1, clues.tail)
     }
     check(0, colClues)
   }
-  def solve(options: List[List[List[Boolean]]], rows: List[List[Boolean]]): Option[List[List[Boolean]]] = {
-    if (options.isEmpty) { if (columnsOk(rows, true)) Some(rows) else None }
+  def solve(options: List[List[List[Boolean]]], revRows: List[List[Boolean]]): Option[List[List[Boolean]]] = {
+    if (options.isEmpty) { if (columnsOk(revRows, true)) Some(revRows.reverse) else None }
     else {
       def tryRows(cands: List[List[Boolean]]): Option[List[List[Boolean]]] = {
         if (cands.isEmpty) None
         else {
-          val newRows = rows :+ cands.head
-          val result  = if (columnsOk(newRows, false)) solve(options.tail, newRows) else None
+          val newRevRows = cands.head :: revRows
+          val result     = if (columnsOk(newRevRows, false)) solve(options.tail, newRevRows) else None
           if (result.isDefined) result else tryRows(cands.tail)
         }
       }
@@ -183,23 +192,34 @@ def solveNonogramTailRec(rowClues: List[List[Int]], colClues: List[List[Int]]): 
 
 // 3. Dopasowanie wzorca
 def rowOptionsMatch(clue: List[Int], width: Int): List[List[Boolean]] = {
+  // k kopii v doklejonych na początek listy rest
+  def fill(k: Int, v: Boolean, rest: List[Boolean]): List[Boolean] = {
+    k match {
+      case k if (k <= 0) => rest
+      case k             => v :: fill(k - 1, v, rest)
+    }
+  }
   clue match {
     case Nil                                          => List(List.fill(width)(false))
     case c :: cs if (clue.sum + clue.length - 1 > width) => Nil
     case c :: cs =>
+      // offset pustych pól, c zamalowanych i (jeśli są dalsze ciągi) jedno puste pole
       (0 to width - (clue.sum + clue.length - 1)).toList.flatMap(offset =>
-        (List.fill(offset)(false) ++ List.fill(c)(true) ++ (cs match {
-          case Nil => Nil
-          case _   => List(false)
-        })) match {
-          case prefix => rowOptionsMatch(cs, width - prefix.length).map(prefix ++ _)
+        (cs match {
+          case Nil => 0
+          case _   => 1
+        }) match {
+          case gap =>
+            rowOptionsMatch(cs, width - offset - c - gap).map(rest => fill(offset, false, fill(c, true, fill(gap, false, rest))))
         }
       )
   }
 }
 
 def solveNonogramMatch(rowClues: List[List[Int]], colClues: List[List[Int]]): Option[List[List[Boolean]]] = {
-  def columnsOk(rows: List[List[Boolean]], complete: Boolean): Boolean = {
+  // wiersze trzymamy w odwróconej kolejności (nowy wiersz dokładamy na początek przez ::)
+  def columnsOk(revRows: List[List[Boolean]], complete: Boolean): Boolean = {
+    val rows = revRows.reverse
     def check(j: Int, clues: List[List[Int]]): Boolean = {
       clues match {
         case Nil                                                         => true
@@ -209,19 +229,19 @@ def solveNonogramMatch(rowClues: List[List[Int]], colClues: List[List[Int]]): Op
     }
     check(0, colClues)
   }
-  def solve(options: List[List[List[Boolean]]], rows: List[List[Boolean]]): Option[List[List[Boolean]]] = {
+  def solve(options: List[List[List[Boolean]]], revRows: List[List[Boolean]]): Option[List[List[Boolean]]] = {
     options match {
-      case Nil if (columnsOk(rows, true)) => Some(rows)
-      case Nil                            => None
-      case Nil :: _                       => None
+      case Nil if (columnsOk(revRows, true)) => Some(revRows.reverse)
+      case Nil                               => None
+      case Nil :: _                          => None
       case (r :: rs) :: more =>
-        (rows :+ r) match {
-          case newRows if (columnsOk(newRows, false)) =>
-            solve(more, newRows) match {
-              case found @ Some(_) => found
-              case None            => solve(rs :: more, rows)
+        (r :: revRows) match {
+          case newRevRows if (columnsOk(newRevRows, false)) =>
+            solve(more, newRevRows) match {
+              case Some(solution) => Some(solution)
+              case None           => solve(rs :: more, revRows)
             }
-          case _ => solve(rs :: more, rows)
+          case _ => solve(rs :: more, revRows)
         }
     }
   }
@@ -230,16 +250,17 @@ def solveNonogramMatch(rowClues: List[List[Int]], colClues: List[List[Int]]): Op
 
 // 4. Kolekcje (bez rekurencji: ułożenia wierszy z masek bitowych, wiersze dokładane przez foldLeft)
 def runsColl(cells: List[Boolean]): List[Int] = {
-  (cells :+ false)
+  cells
     .foldLeft((List.empty[Int], 0))((state, cell) =>
       (state, cell) match {
         case ((acc, curr), true)             => (acc, curr + 1)
         case ((acc, curr), false) if curr > 0 => (curr :: acc, 0)
         case (st, false)                     => st
       }
-    )
-    ._1
-    .reverse
+    ) match {
+    case (acc, 0)    => acc.reverse
+    case (acc, curr) => (curr :: acc).reverse // ciąg kończący się na ostatnim polu
+  }
 }
 
 def rowOptionsColl(clue: List[Int], width: Int): List[List[Boolean]] = {
@@ -258,11 +279,13 @@ def columnPrefixOkColl(col: List[Boolean], clue: List[Int]): Boolean = {
 def solveNonogramColl(rowClues: List[List[Int]], colClues: List[List[Int]]): Option[List[List[Boolean]]] = {
   rowClues
     .map(rowOptionsColl(_, colClues.length))
+    // częściowe rozwiązania trzymamy z wierszami w odwróconej kolejności (nowy wiersz dokładamy przez ::)
     .foldLeft(List(List.empty[List[Boolean]]))((partials, options) =>
       partials
-        .flatMap(rows => options.map(rows :+ _))
-        .filter(rows => rows.transpose.zip(colClues).forall((col, clue) => columnPrefixOkColl(col, clue)))
+        .flatMap(revRows => options.map(_ :: revRows))
+        .filter(revRows => revRows.reverse.transpose.zip(colClues).forall((col, clue) => columnPrefixOkColl(col, clue)))
     )
+    .map(_.reverse)
     .find(rows => rows.transpose.map(runsColl) == colClues)
 }
 
@@ -271,7 +294,7 @@ def showNonogram(rows: List[List[Boolean]], rowClues: List[List[Int]], colClues:
   val bottom = (0 until colClues.map(_.length).max).toList.map(i =>
     colClues.map(c => c.lift(i).map(_.toString).getOrElse(" ")).mkString(" ", " ", "")
   )
-  (grid ++ bottom).mkString("\n")
+  grid.foldRight(bottom)(_ :: _).mkString("\n")
 }
 
 @main def p98(): Unit = {

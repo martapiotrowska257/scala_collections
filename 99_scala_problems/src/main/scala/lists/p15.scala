@@ -9,12 +9,13 @@ import scala.annotation.tailrec
 
 // 1. Rekurencja
 def duplicateNRec[A](n: Int, list: List[A]): List[A] = {
-  def repeat(k: Int, x: A): List[A] = {
-    if (k <= 0) Nil
-    else x :: repeat(k - 1, x)
+  // k kopii x doklejonych na początek listy rest
+  def repeat(k: Int, x: A, rest: List[A]): List[A] = {
+    if (k <= 0) rest
+    else x :: repeat(k - 1, x, rest)
   }
   if (list.isEmpty) Nil
-  else repeat(n, list.head) ++ duplicateNRec(n, list.tail)
+  else repeat(n, list.head, duplicateNRec(n, list.tail))
 }
 
 // 2. Rekurencja ogonowa
@@ -32,15 +33,16 @@ def duplicateNTailRec[A](n: Int, list: List[A]): List[A] = {
 
 // 3. Dopasowanie wzorca
 def duplicateNMatch[A](n: Int, list: List[A]): List[A] = {
-  def repeat(k: Int, x: A): List[A] = {
+  // k kopii x doklejonych na początek listy rest
+  def repeat(k: Int, x: A, rest: List[A]): List[A] = {
     k match {
-      case k if (k <= 0) => Nil
-      case k             => x :: repeat(k - 1, x)
+      case k if (k <= 0) => rest
+      case k             => x :: repeat(k - 1, x, rest)
     }
   }
   list match {
     case Nil    => Nil
-    case h :: t => repeat(n, h) ++ duplicateNMatch(n, t)
+    case h :: t => repeat(n, h, duplicateNMatch(n, t))
   }
 }
 

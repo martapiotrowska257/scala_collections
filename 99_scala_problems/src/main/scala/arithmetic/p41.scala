@@ -28,8 +28,7 @@ def goldbachListRec(lower: Int, upper: Int, limit: Int): List[(Int, Int, Int)] =
   else {
     val rest  = goldbachListRec(lower + 1, upper, limit)
     val found = goldbachRec(lower).filter((p, _) => p > limit)
-    if (found.isEmpty) rest
-    else found.map((p, q) => (lower, p, q)).toList ++ rest
+    found.fold(rest)((p, q) => (lower, p, q) :: rest)
   }
 }
 

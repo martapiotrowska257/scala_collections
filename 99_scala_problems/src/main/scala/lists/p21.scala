@@ -42,7 +42,7 @@ def insertAtMatch[A](e: A, n: Int, list: List[A]): List[A] = {
 
 // 4. Kolekcje
 def insertAtColl[A](e: A, n: Int, list: List[A]): List[A] = {
-  list.take(n) ++ (e :: list.drop(n)) // lub: list.patch(n, List(e), 0)
+  list.take(n).foldRight(e :: list.drop(n))(_ :: _) // lub: list.patch(n, List(e), 0)
 }
 
 @main def p21(): Unit = {
