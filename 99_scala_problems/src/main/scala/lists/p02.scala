@@ -30,8 +30,9 @@ def penultimateTailRec[A](list: List[A]): Option[A] = {
 // 3. Dopasowanie wzorca
 def penultimateMatch[A](list: List[A]): Option[A] = {
   list match {
-    case _ :+ x :+ _ => Some(x)
-    case _           => None
+    case x :: _ :: Nil => Some(x)
+    case _ :: t        => penultimateMatch(t)
+    case Nil           => None
   }
 }
 

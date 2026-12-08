@@ -10,12 +10,13 @@ import scala.annotation.tailrec
 
 // 1. Rekurencja
 def decodeRec[A](list: List[(Int, A)]): List[A] = {
-  def repeat(n: Int, e: A): List[A] = {
-    if (n <= 0) Nil
-    else e :: repeat(n - 1, e)
+  // n kopii e doklejonych na początek listy rest
+  def repeat(n: Int, e: A, rest: List[A]): List[A] = {
+    if (n <= 0) rest
+    else e :: repeat(n - 1, e, rest)
   }
   if (list.isEmpty) Nil
-  else repeat(list.head._1, list.head._2) ++ decodeRec(list.tail)
+  else repeat(list.head._1, list.head._2, decodeRec(list.tail))
 }
 
 // 2. Rekurencja ogonowa

@@ -11,9 +11,14 @@ import scala.annotation.tailrec
 
 // 1. Rekurencja
 def combinationsRec[A](k: Int, list: List[A]): List[List[A]] = {
+  // dokłada h na początek każdej kombinacji z combs, wynik dokleja na początek listy rest
+  def prefixAll(h: A, combs: List[List[A]], rest: List[List[A]]): List[List[A]] = {
+    if (combs.isEmpty) rest
+    else (h :: combs.head) :: prefixAll(h, combs.tail, rest)
+  }
   if (k == 0) List(Nil)
   else if (list.isEmpty) Nil
-  else combinationsRec(k - 1, list.tail).map(list.head :: _) ++ combinationsRec(k, list.tail)
+  else prefixAll(list.head, combinationsRec(k - 1, list.tail), combinationsRec(k, list.tail))
 }
 
 // 2. Rekurencja ogonowa
@@ -35,10 +40,17 @@ def combinationsTailRec[A](k: Int, list: List[A]): List[List[A]] = {
 
 // 3. Dopasowanie wzorca
 def combinationsMatch[A](k: Int, list: List[A]): List[List[A]] = {
+  // dokłada h na początek każdej kombinacji z combs, wynik dokleja na początek listy rest
+  def prefixAll(h: A, combs: List[List[A]], rest: List[List[A]]): List[List[A]] = {
+    combs match {
+      case Nil    => rest
+      case c :: t => (h :: c) :: prefixAll(h, t, rest)
+    }
+  }
   (k, list) match {
     case (0, _)      => List(Nil)
     case (_, Nil)    => Nil
-    case (k, h :: t) => combinationsMatch(k - 1, t).map(h :: _) ++ combinationsMatch(k, t)
+    case (k, h :: t) => prefixAll(h, combinationsMatch(k - 1, t), combinationsMatch(k, t))
   }
 }
 

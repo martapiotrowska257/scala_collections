@@ -30,9 +30,9 @@ def compressTailRec[A](list: List[A]): List[A] = {
 // 3. Dopasowanie wzorca
 def compressMatch[A](list: List[A]): List[A] = {
   list match {
-    case h :: (t @ (n :: _)) if (h == n) => compressMatch(t)
-    case h :: t                          => h :: compressMatch(t)
-    case Nil                             => Nil
+    case h :: n :: t if (h == n) => compressMatch(n :: t)
+    case h :: t                  => h :: compressMatch(t)
+    case Nil                     => Nil
   }
 }
 

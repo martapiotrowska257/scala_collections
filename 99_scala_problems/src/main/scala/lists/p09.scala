@@ -22,11 +22,11 @@ def packTailRec[A](list: List[A]): List[List[A]] = {
   @tailrec
   def helper(curr: List[A], group: List[A], acc: List[List[A]]): List[List[A]] = {
     (curr, group) match {
-      case (Nil, Nil)                          => acc.reverse
-      case (Nil, g)                            => (g :: acc).reverse
-      case (h :: t, g @ (x :: _)) if (h == x) => helper(t, h :: g, acc)
-      case (h :: t, Nil)                       => helper(t, h :: Nil, acc)
-      case (h :: t, g)                         => helper(t, h :: Nil, g :: acc)
+      case (Nil, Nil)                        => acc.reverse
+      case (Nil, g)                          => (g :: acc).reverse
+      case (h :: t, x :: xs) if (h == x)     => helper(t, h :: x :: xs, acc)
+      case (h :: t, Nil)                     => helper(t, h :: Nil, acc)
+      case (h :: t, g)                       => helper(t, h :: Nil, g :: acc)
     }
   }
   helper(list, Nil, Nil)
@@ -38,8 +38,8 @@ def packMatch[A](list: List[A]): List[List[A]] = {
     case Nil => Nil
     case h :: t =>
       packMatch(t) match {
-        case (g @ (x :: _)) :: rest if (x == h) => (h :: g) :: rest
-        case rest                                => (h :: Nil) :: rest
+        case (x :: xs) :: rest if (x == h) => (h :: x :: xs) :: rest
+        case rest                          => (h :: Nil) :: rest
       }
   }
 }
@@ -48,8 +48,8 @@ def packMatch[A](list: List[A]): List[List[A]] = {
 def packColl[A](list: List[A]): List[List[A]] = {
   list.foldRight(List.empty[List[A]])((x, acc) =>
     acc match {
-      case (g @ (y :: _)) :: rest if (y == x) => (x :: g) :: rest
-      case _                                   => List(x) :: acc
+      case (y :: ys) :: rest if (y == x) => (x :: y :: ys) :: rest
+      case _                             => List(x) :: acc
     }
   )
 }

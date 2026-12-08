@@ -15,10 +15,15 @@ import scala.annotation.tailrec
 
 // 1. Rekurencja
 def grayRec(n: Int): List[String] = {
+  // dokłada prefix do każdego kodu z listy l, wynik dokleja na początek listy rest
+  def prefixAll(prefix: String, l: List[String], rest: List[String]): List[String] = {
+    if (l.isEmpty) rest
+    else (prefix + l.head) :: prefixAll(prefix, l.tail, rest)
+  }
   if (n <= 0) List("")
   else {
     val prev = grayRec(n - 1)
-    prev.map("0" + _) ++ prev.reverse.map("1" + _)
+    prefixAll("0", prev, prefixAll("1", prev.reverse, Nil))
   }
 }
 
@@ -44,11 +49,18 @@ def grayTailRec(n: Int): List[String] = {
 
 // 3. Dopasowanie wzorca
 def grayMatch(n: Int): List[String] = {
+  // dokłada prefix do każdego kodu z listy l, wynik dokleja na początek listy rest
+  def prefixAll(prefix: String, l: List[String], rest: List[String]): List[String] = {
+    l match {
+      case Nil    => rest
+      case h :: t => (prefix + h) :: prefixAll(prefix, t, rest)
+    }
+  }
   n match {
     case k if (k <= 0) => List("")
     case k =>
       grayMatch(k - 1) match {
-        case prev => prev.map("0" + _) ++ prev.reverse.map("1" + _)
+        case prev => prefixAll("0", prev, prefixAll("1", prev.reverse, Nil))
       }
   }
 }
@@ -56,7 +68,7 @@ def grayMatch(n: Int): List[String] = {
 // 4. Kolekcje + memoizacja: leniwa lista wszystkich kodów Graya - każdy C(n) liczony jest tylko raz
 // i zapamiętywany, kolejne wywołania gray(n) korzystają z już obliczonych wartości.
 lazy val grayCodes: LazyList[List[String]] =
-  LazyList.iterate(List(""))(prev => prev.map("0" + _) ++ prev.reverse.map("1" + _))
+  LazyList.iterate(List(""))(prev => prev.map("0" + _).foldRight(prev.reverse.map("1" + _))(_ :: _))
 
 def grayColl(n: Int): List[String] = grayCodes(math.max(n, 0))
 

@@ -40,7 +40,7 @@ def sliceMatch[A](i: Int, k: Int, list: List[A]): List[A] = {
 
 // 4. Kolekcje
 def sliceColl[A](i: Int, k: Int, list: List[A]): List[A] = {
-  list.drop(i).take(k - i) // przedział [i, k), lub: list.slice(i, k)
+  list.drop(i).take(k - math.max(i, 0)) // przedział [i, k), lub: list.slice(i, k)
 }
 
 @main def p18(): Unit = {

@@ -30,8 +30,9 @@ def lastTailRec[A](list: List[A]): Option[A] = {
 // 3. Dopasowanie wzorca
 def lastMatch[A](list: List[A]): Option[A] = {
   list match {
-    case _ :+ last => Some(last)
-    case _         => None
+    case last :: Nil => Some(last)
+    case _ :: t      => lastMatch(t)
+    case Nil         => None
   }
 }
 

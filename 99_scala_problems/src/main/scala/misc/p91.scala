@@ -110,8 +110,8 @@ def knightsTourTailRec(n: Int, start: (Int, Int)): Option[List[(Int, Int)]] = {
     stack match {
       case Nil                                       => None
       case path :: _ if (path.length == n * n)      => Some(path.reverse)
-      case (path @ (pos :: _)) :: rest               =>
-        helper(push(candidates(jumpsTailRec(n, pos), path, Nil).reverse, path, rest))
+      case (pos :: visited) :: rest                  =>
+        helper(push(candidates(jumpsTailRec(n, pos), pos :: visited, Nil).reverse, pos :: visited, rest))
       case Nil :: rest                               => helper(rest)
     }
   }
@@ -181,7 +181,7 @@ def knightsToursColl(n: Int, start: (Int, Int), closed: Boolean = false): LazyLi
     .iterate(List(List(start)))(stack =>
       stack match {
         case path :: rest if path.length == n * n => rest
-        case path :: rest                         => next(path) ++ rest
+        case path :: rest                         => next(path).foldRight(rest)(_ :: _)
         case Nil                                  => Nil
       }
     )

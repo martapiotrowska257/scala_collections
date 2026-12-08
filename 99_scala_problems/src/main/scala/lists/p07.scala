@@ -8,8 +8,11 @@ import scala.annotation.tailrec
 // 1. Rekurencja
 def flattenRec(list: List[Any]): List[Any] = {
   if (list.isEmpty) Nil
-  else if (list.head.isInstanceOf[List[?]])
-    flattenRec(list.head.asInstanceOf[List[Any]]) ++ flattenRec(list.tail)
+  else if (list.head.isInstanceOf[List[?]]) {
+    val sub = list.head.asInstanceOf[List[Any]]
+    if (sub.isEmpty) flattenRec(list.tail)
+    else flattenRec(sub.head :: sub.tail :: list.tail) // "rozpakowujemy" podlistę
+  }
   else list.head :: flattenRec(list.tail)
 }
 
@@ -30,9 +33,10 @@ def flattenTailRec(list: List[Any]): List[Any] = {
 // 3. Dopasowanie wzorca
 def flattenMatch(list: List[Any]): List[Any] = {
   list match {
-    case Nil               => Nil
-    case (l: List[?]) :: t => flattenMatch(l) ++ flattenMatch(t)
-    case h :: t            => h :: flattenMatch(t)
+    case Nil              => Nil
+    case Nil :: t         => flattenMatch(t)
+    case (h :: rest) :: t => flattenMatch(h :: rest :: t) // "rozpakowujemy" podlistę
+    case h :: t           => h :: flattenMatch(t)
   }
 }
 
